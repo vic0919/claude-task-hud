@@ -114,8 +114,8 @@ claude plugin update task-hud@claude-task-hud
 
 1. 用 `claude --version` 確認是 2.1.286 以上。
 2. 檢查安裝好的外掛資料夾，引擎拒絕載入時會列出原因（版本號換成你裝的版本）：
-   `claude plugin validate ~/.claude/plugins/cache/claude-task-hud/task-hud/0.6.2`
-   （Windows 的 cmd／PowerShell：`%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.2`）。也可以用 `claude --debug` 啟動，看記錄裡的 `task-hud`。
+   `claude plugin validate ~/.claude/plugins/cache/claude-task-hud/task-hud/0.6.3`
+   （Windows 的 cmd／PowerShell：`%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.3`）。也可以用 `claude --debug` 啟動，看記錄裡的 `task-hud`。
 3. 這個功能由 Claude Code 控制開關。可以在環境變數或 `~/.claude/settings.json` 的 `env` 裡設 `"CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1"` 強制開啟，再重新啟動 Claude Code。
 4. `--bare` 模式不會載入已安裝外掛的 hooks module；組織的 managed settings 設了 `allowManagedHooksOnly` 或 `disableAllHooks` 時也不會載入。
 
@@ -126,7 +126,7 @@ claude plugin update task-hud@claude-task-hud
 - **自動開啟**（Windows）：每個工作階段的第一個回合開始時，如果懸浮視窗沒開就自動開啟，不搶焦點。排程工作不會自動開啟；`claude -p`、SDK 等腳本啟動的工作階段也會自動開啟。
 - 按視窗右上角的 **×**（或右鍵「結束」）關閉後就不再自動開啟，之後用 `/task-float` 打開會恢復自動開啟。視窗剛出現或剛移動的 0.6 秒內按到 × 不算，免得游標底下突然冒出視窗時誤關；按下後移開再放開也會取消。
 - 建議用 `/task-float` 開啟。也可以直接執行安裝資料夾裡的程式（版本號換成你裝的版本）：
-  `pythonw "%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.2\widget\task_hud_widget.pyw"`
+  `pythonw "%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.3\widget\task_hud_widget.pyw"`
 - 懸浮視窗永遠置頂，會顯示每個工作階段的標題（第一個提示）。分享螢幕前可以先收合（**—**）或結束。
 
 ### 設定
@@ -157,7 +157,7 @@ claude plugin update task-hud@claude-task-hud
 - 懸浮視窗**唯讀**（從不寫入或修改這些檔案）：
   - `~/.claude/projects/**/*.jsonl`：最近 6 小時有更新的 transcript。判斷狀態通常只讀檔尾（包含回合最後一段文字，用來判斷是不是問句）；找不到標題時會掃描 30 MB 以下的整個檔案；偵測背景工作時，第一次最多讀每個檔案的最後 64 MB，之後只讀新增的部分。
   - `~/.claude/sessions/*.json`：Claude Code 自己的行程登記（每秒看一次，檔案沒變不重新讀）。懸浮視窗會向 Windows 查詢登記裡的行程是否還在跑、何時啟動，用來判斷背景工作還在不在、工作階段還開著沒；登記裡的狀態（忙碌、閒置、正在等你核准或輸入）用來標示「在等你」；desktop app 開的工作階段，登記裡另有它在 app 裡的 id（點一下開啟用）。
-  - Claude desktop app 的資料（有裝 desktop app 時才有；`%APPDATA%\Claude`，Microsoft Store 版在 `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude`）：
+  - Claude desktop app 的資料（有裝 desktop app 時才有；`%APPDATA%\Claude`，Microsoft Store 版在 `%LOCALAPPDATA%\Claude-Data\claude_*`，舊版在 `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude`）：
     - `claude-code-sessions\<帳號>\<組織>\local_*.json`：每個工作階段在 app 裡的 id、對應的 Claude Code session id、側邊欄標題、上次打開與活動的時間、是否封存、是不是排程工作跑出來的。只解析最近改過的與未讀的，檔案沒變不重新讀；`deleted_*.json` 不讀。
     - `Local Storage\leveldb` 裡的**一個** key：`epitaxy-unread-v1`（側邊欄的未讀清單，也就是黃點）。只找這個 key，Local Storage 的其他內容不解讀；檔案沒變不重讀，最多每 3 秒看一次。
     - 用允許 app 同時寫入、改名、刪除的方式開檔，讀進記憶體就關掉，不會擋到 app；鎖住、截斷或壞掉的檔案略過。絕不寫入、鎖住或修改 app 的任何檔案。
@@ -332,8 +332,8 @@ Then restart Claude Code. A floating window that is already open keeps running t
 
 1. Check `claude --version` is 2.1.286 or later.
 2. Validate the installed plugin folder; if the engine refuses the module, this says why (use the version you installed):
-   `claude plugin validate ~/.claude/plugins/cache/claude-task-hud/task-hud/0.6.2`
-   (Windows cmd / PowerShell: `%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.2`). You can also start `claude --debug` and look for `task-hud` in the log.
+   `claude plugin validate ~/.claude/plugins/cache/claude-task-hud/task-hud/0.6.3`
+   (Windows cmd / PowerShell: `%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.3`). You can also start `claude --debug` and look for `task-hud` in the log.
 3. Claude Code controls this feature with a switch. Set `"CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1"` in your environment or in the `env` block of `~/.claude/settings.json`, then restart Claude Code.
 4. `--bare` mode loads no hooks module from installed plugins, and neither do sessions whose managed (organization) settings set `allowManagedHooksOnly` or `disableAllHooks`.
 
@@ -344,7 +344,7 @@ Then restart Claude Code. A floating window that is already open keeps running t
 - **Auto-open** (Windows): when a session's first turn starts, the floating window opens if it isn't already, without stealing focus. Scheduled tasks never auto-open it; sessions started by scripts (`claude -p`, an SDK) do.
 - Closing it with **×** (or right-click → quit) turns auto-open off; opening it again with `/task-float` turns it back on. A press on × in the first 0.6 s after the window appears or moves is ignored, so a window popping up under the cursor is not closed by accident; pressing and then moving off before releasing cancels.
 - `/task-float` is the easiest way to open it. You can also run the installed copy directly (use the version you installed):
-  `pythonw "%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.2\widget\task_hud_widget.pyw"`
+  `pythonw "%USERPROFILE%\.claude\plugins\cache\claude-task-hud\task-hud\0.6.3\widget\task_hud_widget.pyw"`
 - The window stays on top and shows every session's title (its first prompt). Collapse it (**—**) or quit it before sharing your screen.
 
 ### Configuration
@@ -375,7 +375,7 @@ If you set `CLAUDE_CONFIG_DIR`, read that folder wherever this document says `~/
 - The window **reads only** (it never writes or modifies any of these files):
   - `~/.claude/projects/**/*.jsonl`: transcripts updated in the last 6 hours. Status usually comes from the tail; a file under 30 MB may be scanned whole to find its title; to detect background work, the first pass reads up to the last 64 MB of each file and later passes only what was appended.
   - `~/.claude/sessions/*.json`: Claude Code's own process registry (checked every second; unchanged files aren't re-read). The window asks Windows whether the processes listed there are still running and when they started, to tell whether background work is still alive and whether a session is still open; the status recorded there (busy, idle, waiting for your approval or input) drives the needs-you highlight; for sessions the desktop app started, the entry also carries the session's in-app id (used by click-to-open).
-  - The Claude desktop app's data (only when the desktop app is installed; `%APPDATA%\Claude`, or `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude` for the Microsoft Store build):
+  - The Claude desktop app's data (only when the desktop app is installed; `%APPDATA%\Claude`, or `%LOCALAPPDATA%\Claude-Data\claude_*` for the Microsoft Store build; older builds used `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude`):
     - `claude-code-sessions\<account>\<org>\local_*.json`: each session's in-app id, its Claude Code session id, sidebar title, when it was last opened and last active, whether it is archived, and whether a scheduled task started it. Only recently changed and unread ones are parsed, unchanged files aren't re-read, and `deleted_*.json` files are ignored.
     - **One** key in `Local Storage\leveldb`: `epitaxy-unread-v1` (the sidebar's unread list, i.e. the yellow dots). Only that key is looked up; nothing else in Local Storage is interpreted. Unchanged files aren't re-read, and it is checked at most every 3 s.
     - Files are opened in a mode that lets the app keep writing, renaming and deleting them, read into memory and closed at once, so the app is never blocked; locked, truncated or corrupt files are skipped. The window never writes, locks or modifies any of the app's files.

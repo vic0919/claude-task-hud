@@ -1977,15 +1977,17 @@ def _start_url(url: str) -> None:
 
 
 def find_desktop_dir() -> str | None:
-    """Claude desktop app 的資料夾：%APPDATA%\\Claude；Microsoft Store（MSIX）版實際放在
-    %LOCALAPPDATA%\\Packages\\Claude_*\\LocalCache\\Roaming\\Claude（app 以外的程式看不到它虛擬化的 %APPDATA%）。
+    """Claude desktop app 的資料夾：%APPDATA%\\Claude；Microsoft Store（MSIX）版新版放在
+    %LOCALAPPDATA%\\Claude-Data\\claude_*，舊版在 %LOCALAPPDATA%\\Packages\\Claude_*\\LocalCache\\Roaming\\Claude
+    （app 以外的程式看不到它虛擬化的 %APPDATA%）。搬過家的舊資料夾可能還留著，所以新位置排在舊位置前面。
     要有 claude-code-sessions 資料夾才算；都沒有（只用 CLI）回傳 None。"""
     cands = []
     if os.environ.get('APPDATA'):
         cands.append(os.path.join(os.environ['APPDATA'], 'Claude'))
     if os.environ.get('LOCALAPPDATA'):
-        cands += sorted(glob.glob(os.path.join(glob.escape(os.environ['LOCALAPPDATA']), 'Packages', 'Claude_*',
-                                               'LocalCache', 'Roaming', 'Claude')))
+        local = glob.escape(os.environ['LOCALAPPDATA'])
+        cands += sorted(glob.glob(os.path.join(local, 'Claude-Data', 'claude_*')))
+        cands += sorted(glob.glob(os.path.join(local, 'Packages', 'Claude_*', 'LocalCache', 'Roaming', 'Claude')))
     return next((d for d in cands if os.path.isdir(os.path.join(d, 'claude-code-sessions'))), None)
 
 
@@ -6598,7 +6600,7 @@ def selftest_desktop(tmp: str, check, fx: dict) -> None:
     gone.refresh(now)
     gone.annotate(sess, {})
     check(not any(s['unread'] for s in sess) and gone.unread is None, 'missing desktop dir')
-    # 自動尋找：%APPDATA%\Claude 優先，其次 Microsoft Store 版的 Packages\Claude_*\LocalCache\Roaming\Claude
+    # 自動尋找：%APPDATA%\Claude 優先，其次 Microsoft Store 版的 Claude-Data\claude_*，再來是舊的 Packages\Claude_*\LocalCache\Roaming\Claude
     env0 = {k: os.environ.get(k) for k in ('APPDATA', 'LOCALAPPDATA')}
     try:
         os.environ['APPDATA'] = os.path.join(tmp, 'appdata')
@@ -6607,6 +6609,9 @@ def selftest_desktop(tmp: str, check, fx: dict) -> None:
         msix = os.path.join(tmp, 'local', 'Packages', 'Claude_abc123', 'LocalCache', 'Roaming', 'Claude')
         os.makedirs(os.path.join(msix, 'claude-code-sessions'))
         check(find_desktop_dir() == msix, 'msix desktop dir')
+        moved = os.path.join(tmp, 'local', 'Claude-Data', 'claude_abc123')
+        os.makedirs(os.path.join(moved, 'claude-code-sessions'))
+        check(find_desktop_dir() == moved, 'moved msix desktop dir preferred over the old one')
         os.makedirs(os.path.join(tmp, 'appdata', 'Claude', 'claude-code-sessions'))
         check(find_desktop_dir() == os.path.join(tmp, 'appdata', 'Claude'), 'appdata desktop dir preferred')
         auto = DesktopInfo(DESKTOP_AUTO)
